@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Register | URL Shortener{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center g-4 min-vh-75">
+    <div class="col-lg-6">
+        <div class="hero-copy pe-lg-4">
+            <span class="eyebrow">New account</span>
+            <h1 class="display-5 fw-bold mb-3">Create your account and start shortening links in seconds.</h1>
+            <p class="lead text-muted">Your dashboard stores every short URL, tracks clicks, and keeps the experience simple for demos, portfolios, or class projects.</p>
+        </div>
+    </div>
+    <div class="col-md-8 col-lg-5">
+        <div class="card auth-card border-0 shadow-lg">
+            <div class="card-body p-4 p-md-5">
+                <h2 class="h3 mb-4">Register</h2>
+                <form method="post" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label" for="name">Full name</label>
+                        <input class="form-control form-control-lg" id="name" name="name" type="text" placeholder="Your name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="email">Email</label>
+                        <input class="form-control form-control-lg" id="email" name="email" type="email" placeholder="name@example.com" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="password">Password</label>
+                        <input class="form-control form-control-lg" id="password" name="password" type="password" placeholder="Minimum 6 characters" required>
+                    </div>
+                    <button class="btn btn-primary btn-lg w-100" type="submit">Create account</button>
+                </form>
+                <p class="text-muted mt-4 mb-0">Already registered? <a href="{{ url_for('login') }}">Login here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

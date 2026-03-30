@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Protected Link | URL Shortener{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card auth-card border-0 shadow-lg">
+            <div class="card-body p-4 p-md-5">
+                <span class="eyebrow">Protected link</span>
+                <h1 class="h3 mb-3">This short URL needs a password.</h1>
+                <p class="text-muted">Enter the password to continue to <code>{{ short_code }}</code>.</p>
+                {% if error_message %}
+                <div class="alert alert-danger" role="alert">{{ error_message }}</div>
+                {% endif %}
+                <form method="post">
+                    <div class="mb-4">
+                        <label class="form-label" for="link_password">Link password</label>
+                        <input class="form-control form-control-lg" id="link_password" name="link_password" type="password" placeholder="Enter link password" required>
+                    </div>
+                    <button class="btn btn-primary btn-lg w-100" type="submit">Open link</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

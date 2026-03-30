@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | URL Shortener{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero mb-5">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-7">
+            <span class="eyebrow">Your workspace</span>
+            <h1 class="display-5 fw-bold mb-3">Shorten a long URL and share it instantly.</h1>
+            <p class="lead text-muted mb-0">Paste any valid link below, generate a unique short code, and copy the result with one click.</p>
+        </div>
+        <div class="col-lg-5">
+            <div class="stats-card">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="stat-tile">
+                            <span class="stat-label">Links created</span>
+                            <strong class="stat-value" id="links-created-count">{{ urls|length }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-tile">
+                            <span class="stat-label">Total clicks</span>
+                            <strong class="stat-value" id="total-clicks-count">{{ urls|sum(attribute='clicks') }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form id="shorten-form" data-shorten-url="{{ url_for('shorten_url') }}">
+                <label class="form-label fw-semibold" for="original_url">Enter a long URL</label>
+                <div class="input-group input-group-lg">
+                    <input class="form-control" id="original_url" name="original_url" type="url" placeholder="https://example.com/your/very/long/link" required>
+                    <button class="btn btn-primary px-4" type="submit">Shorten</button>
+                </div>
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="url_password">Optional link password</label>
+                        <input class="form-control" id="url_password" name="url_password" type="password" placeholder="Protect this short link">
+                    </div>
+                    <div class="col-md-6">
+                        <div class="safety-note h-100">
+                            <span class="result-label">Safety filter</span>
+                            <p class="mb-0 text-muted small">Local checks block localhost, private IPs, and clearly suspicious URLs before saving them.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-text">Use a full URL including <code>http://</code> or <code>https://</code>. Reusing the same URL with the same protection settings returns the existing short link instead of storing a duplicate row.</div>
+            </form>
+
+            <div id="result-card" class="result-card mt-4 d-none">
+                <div class="result-header">
+                    <div>
+                        <span class="result-label">Short URL</span>
+                        <a id="short-url-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+                    </div>
+                    <button id="copy-button" class="btn btn-outline-primary" type="button">Copy</button>
+                </div>
+                <div class="mt-3 d-flex flex-wrap gap-2">
+                    <span id="result-status-badge" class="badge text-bg-primary"></span>
+                    <span id="result-protection-badge" class="badge text-bg-dark d-none">Password protected</span>
+                </div>
+                <div class="mt-3">
+                    <span class="result-label">Original URL</span>
+                    <p id="original-url-text" class="mb-0 text-muted text-break"></p>
+                </div>
+            </div>
+
+            <div id="error-message" class="alert alert-danger mt-4 d-none" role="alert"></div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">My shortened links</h2>
+        <span class="text-muted small">Newest first</span>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div id="links-table-wrapper" class="table-responsive{% if not urls %} d-none{% endif %}">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Short URL</th>
+                            <th scope="col">Original URL</th>
+                            <th scope="col">Protection</th>
+                            <th scope="col">Clicks</th>
+                            <th scope="col">Created</th>
+                        </tr>
+                    </thead>
+                    <tbody id="urls-table-body">
+                        {% for item in urls %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('redirect_short_url', short_code=item.short_code) }}" target="_blank" rel="noopener noreferrer">
+                                    {{ request.host_url.rstrip('/') }}/{{ item.short_code }}
+                                </a>
+                            </td>
+                            <td class="text-break">{{ item.original_url }}</td>
+                            <td>
+                                {% if item.url_password_hash %}
+                                <span class="badge text-bg-dark">Password</span>
+                                {% else %}
+                                <span class="badge text-bg-light">Public</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item.clicks }}</td>
+                            <td>{{ item.created_at.strftime('%d %b %Y, %I:%M %p') if item.created_at else '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div id="empty-state" class="p-4 text-center text-muted{% if urls %} d-none{% endif %}">
+                No short URLs yet. Create your first one above.
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
